@@ -7,6 +7,8 @@ namespace Content.Client._Impstation.Administration.Systems;
 
 public sealed class EatSignSystem : EntitySystem
 {
+    [Dependency] private readonly SpriteSystem _sprite = default!;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<EatSignComponent, ComponentStartup>(EatSignAdded);
@@ -15,13 +17,10 @@ public sealed class EatSignSystem : EntitySystem
 
     private void EatSignRemoved(EntityUid uid, EatSignComponent component, ComponentShutdown args)
     {
-        if (!TryComp<SpriteComponent>(uid, out var sprite))
+        if (!_sprite.LayerMapTryGet(uid, EatSignKey.Key, out var layer, false))
             return;
 
-        if (!sprite.LayerMapTryGet(EatSignKey.Key, out var layer))
-            return;
-
-        sprite.RemoveLayer(layer);
+        _sprite.RemoveLayer(uid, layer);
     }
 
     private void EatSignAdded(EntityUid uid, EatSignComponent component, ComponentStartup args)
@@ -29,15 +28,15 @@ public sealed class EatSignSystem : EntitySystem
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;
 
-        if (sprite.LayerMapTryGet(EatSignKey.Key, out var _))
+        if (_sprite.LayerMapTryGet(uid, EatSignKey.Key, out _, false))
             return;
 
-        var adj = sprite.Bounds.Height - 0.6f;
+        var adj = _sprite.GetLocalBounds((uid, sprite)).Height - 0.6f;
 
-        var layer = sprite.AddLayer(new SpriteSpecifier.Rsi(new ResPath("_Impstation/Objects/Misc/eatsign.rsi"), "sign"));
-        sprite.LayerMapSet(EatSignKey.Key, layer);
+        var layer = _sprite.AddLayer(uid, new SpriteSpecifier.Rsi(new ResPath("_Impstation/Objects/Misc/eatsign.rsi"), "sign"));
+        _sprite.LayerMapSet(uid, EatSignKey.Key, layer);
 
-        sprite.LayerSetOffset(layer, new Vector2(0.0f, adj));
+        _sprite.LayerSetOffset(uid, layer, new Vector2(0.0f, adj));
         sprite.LayerSetShader(layer, "unshaded");
     }
 

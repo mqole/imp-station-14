@@ -11,6 +11,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Content.Client.Stylesheets.Palette; // imp stylenano obsoletion
 
 namespace Content.Client._EE.Supermatter.Consoles;
 
@@ -24,8 +25,8 @@ public sealed partial class SupermatterGasBarContainer : BoxContainer
     // Colors
     private readonly Color _colorGray = Color.Gray;
     private readonly Color _colorSlate = Color.LightSlateGray;
-    private readonly Color _colorRed = StyleNano.DangerousRedFore;
-    private readonly Color _colorGreen = StyleNano.GoodGreenFore;
+    private readonly Color _colorRed = Palettes.Status.Critical; // imp stylenano obsoletion
+    private readonly Color _colorGreen = Palettes.Status.Good; // imp stylenano obsoletion
 
     // Arrow icons
     private readonly string _arrowUp = "/Textures/_EE/Interface/Supermatter/arrow_up.png";

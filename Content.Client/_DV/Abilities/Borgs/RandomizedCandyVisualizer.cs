@@ -10,13 +10,13 @@ public sealed class RandomizedCandyVisualizer : VisualizerSystem<RandomizedCandy
 {
     protected override void OnAppearanceChange(EntityUid uid, RandomizedCandyComponent component, ref AppearanceChangeEvent args)
     {
-        if (!TryComp<SpriteComponent>(uid, out var sprite)
+        if (!HasComp<SpriteComponent>(uid) // imp try -> has
             || !AppearanceSystem.TryGetData<Color>(uid, RandomizedCandyVisuals.Color, out var color, args.Component))
         {
             return;
         }
 
-        sprite.LayerSetColor(CandyVisualLayers.Ball, color);
+        SpriteSystem.LayerSetColor(uid, CandyVisualLayers.Ball, color); // imp fix obsolete
     }
 }
 

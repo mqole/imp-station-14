@@ -10,6 +10,7 @@ namespace Content.Client._Impstation.Replicator;
 public sealed partial class ReplicatorNestVisualsSystem : SharedReplicatorNestSystem
 {
     [Dependency] private readonly AppearanceSystem _appearance = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {
@@ -37,14 +38,14 @@ public sealed partial class ReplicatorNestVisualsSystem : SharedReplicatorNestSy
             _ => ReplicatorNestVisuals.Level1Unshaded,
         };
 
-        if (!sprite.LayerMapTryGet(targetLayer, out var layerIndex))
+        if (!_sprite.LayerMapTryGet((ent, sprite), targetLayer, out var layerIndex, false))
             return;
 
-        if (!sprite.LayerMapTryGet(targetLayerUnshaded, out var layerIndexUnshaded))
+        if (!_sprite.LayerMapTryGet((ent, sprite), targetLayerUnshaded, out var layerIndexUnshaded, false))
             return;
 
-        sprite.LayerSetVisible(layerIndex, true);
-        sprite.LayerSetVisible(layerIndexUnshaded, true);
+        _sprite.LayerSetVisible((ent, sprite), layerIndex, true);
+        _sprite.LayerSetVisible((ent, sprite), layerIndexUnshaded, true);
 
         _appearance.OnChangeData(ent.Owner, sprite);
     }

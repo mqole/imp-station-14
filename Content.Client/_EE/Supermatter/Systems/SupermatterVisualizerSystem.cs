@@ -11,19 +11,19 @@ public sealed class SupermatterVisualizerSystem : VisualizerSystem<SupermatterVi
         if (args.Sprite == null)
             return;
 
-        var crystalLayer = args.Sprite.LayerMapGet(SupermatterVisuals.Crystal);
-        var psyLayer = args.Sprite.LayerMapGet(SupermatterVisuals.Psy);
+        var crystalLayer = SpriteSystem.LayerMapGet(uid, SupermatterVisuals.Crystal); // imp fix obsolete
+        var psyLayer = SpriteSystem.LayerMapGet(uid, SupermatterVisuals.Psy); // imp fix obsolete
 
         if (AppearanceSystem.TryGetData(uid, SupermatterVisuals.Crystal, out SupermatterCrystalState crystalState, args.Component) &&
             component.CrystalVisuals.TryGetValue(crystalState, out var crystalData))
         {
-            args.Sprite.LayerSetState(crystalLayer, crystalData.State);
+            SpriteSystem.LayerSetRsiState(uid, crystalLayer, crystalData.State); // imp fix obsolete
         }
 
         if (AppearanceSystem.TryGetData(uid, SupermatterVisuals.Psy, out float psyState, args.Component))
         {
             var color = new Color(1f, 1f, 1f, psyState);
-            args.Sprite.LayerSetColor(psyLayer, color);
+            SpriteSystem.LayerSetColor(uid, psyLayer, color); // imp fix obsolete
         }
     }
 }

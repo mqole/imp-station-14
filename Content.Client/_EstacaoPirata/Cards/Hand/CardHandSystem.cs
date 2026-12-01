@@ -11,7 +11,7 @@ namespace Content.Client._EstacaoPirata.Cards.Hand;
 public sealed class CardHandSystem : EntitySystem
 {
     [Dependency] private readonly CardSpriteSystem _cardSpriteSystem = default!;
-
+    [Dependency] private readonly SpriteSystem _sprite = default!; // imp
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -46,16 +46,16 @@ public sealed class CardHandSystem : EntitySystem
                 cardCount,
                 (sprt, cardIndex, layerIndex) =>
                 {
-                    sprt.Comp.LayerSetRotation(layerIndex, Angle.FromDegrees(0));
-                    sprt.Comp.LayerSetOffset(layerIndex, new Vector2(0, 0.10f));
-                    sprt.Comp.LayerSetScale(layerIndex, new Vector2(comp.Scale, comp.Scale));
+                    _sprite.LayerSetRotation(sprt.AsNullable(), layerIndex, Angle.FromDegrees(0)); // imp fix obsolete
+                    _sprite.LayerSetOffset(sprt.AsNullable(), layerIndex, new Vector2(0, 0.10f)); // imp fix obsolete
+                    _sprite.LayerSetScale(sprt.AsNullable(), layerIndex, new Vector2(comp.Scale, comp.Scale)); // imp fix obsolete
                     return true;
                 }
             );
         }
         else
         {
-            var intervalAngle = comp.Angle / (cardCount-1);
+            var intervalAngle = comp.Angle / (cardCount - 1);
             var intervalSize = comp.XOffset / (cardCount - 1);
 
             _cardSpriteSystem.TryHandleLayerConfiguration(
@@ -63,13 +63,13 @@ public sealed class CardHandSystem : EntitySystem
                 cardCount,
                 (sprt, cardIndex, layerIndex) =>
                 {
-                    var angle = (-(comp.Angle/2)) + cardIndex * intervalAngle;
+                    var angle = (-(comp.Angle / 2)) + cardIndex * intervalAngle;
                     var x = (-(comp.XOffset / 2)) + cardIndex * intervalSize;
                     var y = -(x * x) + 0.10f;
 
-                    sprt.Comp.LayerSetRotation(layerIndex, Angle.FromDegrees(-angle));
-                    sprt.Comp.LayerSetOffset(layerIndex, new Vector2(x, y));
-                    sprt.Comp.LayerSetScale(layerIndex, new Vector2(comp.Scale, comp.Scale));
+                    _sprite.LayerSetRotation(sprt.AsNullable(), layerIndex, Angle.FromDegrees(-angle)); // imp fix obsolete
+                    _sprite.LayerSetOffset(sprt.AsNullable(), layerIndex, new Vector2(x, y)); // imp fix obsolete
+                    _sprite.LayerSetScale(sprt.AsNullable(), layerIndex, new Vector2(comp.Scale, comp.Scale)); // imp fix obsolete
                     return true;
                 }
             );

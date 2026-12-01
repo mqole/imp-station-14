@@ -11,6 +11,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input.Binding;
 
 namespace Content.Client._Impstation.Notifier.UI;
+
 [UsedImplicitly]
 public sealed class NotifierWindowUIController : UIController, IOnSystemChanged<NotifierSystem>, IOnStateChanged<GameplayState>, IOnStateChanged<LobbyState>
 {
@@ -129,10 +130,12 @@ public sealed class NotifierWindowUIController : UIController, IOnSystemChanged<
             return;
 
         _window = UIManager.CreateWindow<NotifierWindow>();
-        _window.OnOpen += () =>{
+        _window.OnOpen += () =>
+        {
             SetNotifierPressed(true);
         };
-        _window.OnClose += () =>{
+        _window.OnClose += () =>
+        {
             SetNotifierPressed(false);
             _window.UpdateUi();
         };

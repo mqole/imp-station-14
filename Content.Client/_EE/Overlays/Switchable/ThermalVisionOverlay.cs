@@ -9,7 +9,6 @@ using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
-using Content.Shared._Impstation.Replicator;
 using Content.Shared.Body;
 
 namespace Content.Client._EE.Overlays.Switchable;
@@ -19,6 +18,7 @@ public sealed class ThermalVisionOverlay : Overlay
     [Dependency] private readonly IEntityManager _entity = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!; // imp add
 
     private readonly TransformSystem _transform;
     private readonly StealthSystem _stealth;
@@ -138,9 +138,9 @@ public sealed class ThermalVisionOverlay : Overlay
         var rotation = _transform.GetWorldRotation(xform);
 
         var originalColor = sprite.Color;
-        sprite.Color = color.WithAlpha(alpha);
-        sprite.Render(handle, eyeRot, rotation, position: position);
-        sprite.Color = originalColor;
+        _sprite.SetColor(uid, color.WithAlpha(alpha)); // imp obsolete fix
+        _sprite.RenderSprite((uid, sprite), handle, eyeRot, rotation, position); // imp obsolete fix
+        _sprite.SetColor(uid, originalColor); // imp obsolete fix
     }
 
     private bool CanSee(EntityUid uid, SpriteComponent sprite)

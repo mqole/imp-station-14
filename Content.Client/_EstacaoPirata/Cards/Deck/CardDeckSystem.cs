@@ -13,6 +13,7 @@ public sealed class CardDeckSystem : EntitySystem
 {
     private readonly Dictionary<Entity<CardDeckComponent>, int> _notInitialized = [];
     [Dependency] private readonly CardSpriteSystem _cardSpriteSystem = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!; //imp
 
 
     /// <inheritdoc/>
@@ -63,10 +64,10 @@ public sealed class CardDeckSystem : EntitySystem
     private bool TryGetCardLayer(EntityUid card, out SpriteComponent.Layer? layer)
     {
         layer = null;
-        if (!TryComp(card, out SpriteComponent? cardSprite))
+        if (!HasComp<SpriteComponent>(card)) // imp try -> has
             return false;
 
-        if (!cardSprite.TryGetLayer(0, out var l))
+        if (!_sprite.TryGetLayer(card, 0, out var l, false)) // imp fix obsolete
             return false;
 
         layer = l;
@@ -97,9 +98,9 @@ public sealed class CardDeckSystem : EntitySystem
             comp.CardLimit,
             (_, cardIndex, layerIndex) =>
             {
-                sprite.LayerSetRotation(layerIndex, Angle.FromDegrees(90));
-                sprite.LayerSetOffset(layerIndex, new Vector2(0, (comp.YOffset * cardIndex)));
-                sprite.LayerSetScale(layerIndex, new Vector2(comp.Scale, comp.Scale));
+                _sprite.LayerSetRotation(uid, layerIndex, Angle.FromDegrees(90)); // imp fix obsolete
+                _sprite.LayerSetOffset(uid, layerIndex, new Vector2(0, (comp.YOffset * cardIndex))); // imp fix obsolete
+                _sprite.LayerSetScale(uid, layerIndex, new Vector2(comp.Scale, comp.Scale)); // imp fix obsolete
                 return true;
             }
         );

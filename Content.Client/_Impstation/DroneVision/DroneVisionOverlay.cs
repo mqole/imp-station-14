@@ -16,6 +16,7 @@ public sealed class DroneVisionOverlay : Overlay
 {
     [Dependency] private readonly IEntityManager _entity = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     private readonly TransformSystem _transform;
     private readonly StealthSystem _stealth;
@@ -111,9 +112,9 @@ public sealed class DroneVisionOverlay : Overlay
         var rotation = _transform.GetWorldRotation(xform);
 
         var originalColor = sprite.Color;
-        sprite.Color = color.WithAlpha(alpha);
-        sprite.Render(handle, eyeRot, rotation, position: position);
-        sprite.Color = originalColor;
+        _sprite.SetColor((ent, sprite), color.WithAlpha(alpha));
+        _sprite.RenderSprite((ent, sprite), handle, eyeRot, rotation, position);
+        _sprite.SetColor((ent, sprite), originalColor);
     }
 
     private bool CanSee(EntityUid uid, SpriteComponent sprite)

@@ -10,6 +10,7 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Configuration;
 using System.Linq;
 using System.Numerics;
+using Content.Client.Stylesheets.Palette; // imp stylenano obsoletion
 
 namespace Content.Client._EE.Supermatter.Consoles;
 
@@ -29,9 +30,9 @@ public sealed partial class SupermatterEntryContainer : BoxContainer
     // Colors
     private readonly Color _colorGray = Color.Gray;
     private readonly Color _colorSlate = Color.LightSlateGray;
-    private readonly Color _colorRed = StyleNano.DangerousRedFore;
-    private readonly Color _colorOrange = StyleNano.ConcerningOrangeFore;
-    private readonly Color _colorGreen = StyleNano.GoodGreenFore;
+    private readonly Color _colorRed = Palettes.Status.Critical; // imp stylenano obsoletion
+    private readonly Color _colorOrange = Palettes.Status.Warning; // imp stylenano obsoletion
+    private readonly Color _colorGreen = Palettes.Status.Good; // imp stylenano obsoletion
     private readonly Color _colorTurquoise = Color.FromHex("#00fff7");
 
     // Imp, Supermatter Icons
@@ -217,11 +218,11 @@ public sealed partial class SupermatterEntryContainer : BoxContainer
 
         SupermatterStatusLabel.FontColorOverride = entry.EntityStatus switch
         {
-            >= SupermatterStatusType.Danger => StyleNano.DangerousRedFore,
-            >= SupermatterStatusType.Caution => StyleNano.ConcerningOrangeFore,
-            SupermatterStatusType.Normal => StyleNano.GoodGreenFore,
+            >= SupermatterStatusType.Danger => _colorRed, // imp stylenano obsoletion
+            >= SupermatterStatusType.Caution => _colorOrange, // imp stylenano obsoletion
+            SupermatterStatusType.Normal => _colorGreen, // imp stylenano obsoletion
             SupermatterStatusType.Inactive => Color.DarkGray,
-            _ => StyleNano.DisabledFore
+            _ => Palettes.Neutral.Base // imp stylenano obsoletion
         };
 
         // Focus updates

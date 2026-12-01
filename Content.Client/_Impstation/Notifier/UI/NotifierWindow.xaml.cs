@@ -16,8 +16,8 @@ public sealed partial class NotifierWindow : FancyWindow
     [Dependency] private readonly IClientNotifierManager _notifierManager = default!;
     [Dependency] private readonly IConfigurationManager _configManager = default!;
 
-    private string? SavedChangesText;
-    private string? UnsavedChangesText;
+    private string? _savedChangesText;
+    private string? _unsavedChangesText;
 
     public NotifierWindow()
     {
@@ -89,7 +89,7 @@ public sealed partial class NotifierWindow : FancyWindow
 
         // If everything is valid, enable save button and inform user they need to save.
         CharacterLimit.Text = Loc.GetString("notifier-window-char-limit", ("length", length), ("maxLength", maxLength));
-        UnsavedChangesWarning.Text = UnsavedChangesText;
+        UnsavedChangesWarning.Text = _unsavedChangesText;
         UnsavedChangesWarning.FontColorOverride = Color.Red;
         SaveNotifierSettings.Disabled = false;
     }
@@ -101,10 +101,10 @@ public sealed partial class NotifierWindow : FancyWindow
     {
         var notifier = _notifierManager.GetNotifier();
 
-        if (UnsavedChangesText == null && SavedChangesText == null)
+        if (_unsavedChangesText == null && _savedChangesText == null)
         {
-            SavedChangesText = Loc.GetString("notifier-window-saved-changes");
-            UnsavedChangesText = Loc.GetString("notifier-window-unsaved-changes");
+            _savedChangesText = Loc.GetString("notifier-window-saved-changes");
+            _unsavedChangesText = Loc.GetString("notifier-window-unsaved-changes");
         }
 
         NotifierFreetext.TextRope = new Rope.Leaf(notifier.Freetext);
@@ -113,7 +113,7 @@ public sealed partial class NotifierWindow : FancyWindow
 
         CharacterLimit.FontColorOverride = null;
         SaveNotifierSettings.Disabled = true;
-        UnsavedChangesWarning.Text = SavedChangesText;
+        UnsavedChangesWarning.Text = _savedChangesText;
         UnsavedChangesWarning.FontColorOverride = null;
     }
 }

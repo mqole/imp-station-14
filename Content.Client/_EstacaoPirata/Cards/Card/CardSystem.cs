@@ -10,6 +10,8 @@ namespace Content.Client._EstacaoPirata.Cards.Card;
 /// </summary>
 public sealed class CardSystem : EntitySystem
 {
+    [Dependency] private readonly SpriteSystem _sprite = default!; // imp
+
     /// <inheritdoc/>
     public override void Initialize()
     {
@@ -25,7 +27,7 @@ public sealed class CardSystem : EntitySystem
         for (var i = 0; i < spriteComponent.AllLayers.Count(); i++)
         {
             //Log.Debug($"Layer {i}");
-            if (!spriteComponent.TryGetLayer(i, out var layer) || layer.State.Name == null)
+            if (!_sprite.TryGetLayer(uid, i, out var layer, false) || layer.State.Name == null) // imp fix obsolete
                 continue;
 
             var rsi = layer.RSI ?? spriteComponent.BaseRSI;
@@ -64,7 +66,7 @@ public sealed class CardSystem : EntitySystem
         {
             for (var i = spriteComponent.AllLayers.Count(); i < layerCount; i++)
             {
-                spriteComponent.AddBlankLayer(i);
+                _sprite.AddBlankLayer((uid, spriteComponent), i); // imp fix obsolete
             }
         }
         //Removes extra layers
@@ -72,14 +74,14 @@ public sealed class CardSystem : EntitySystem
         {
             for (var i = spriteComponent.AllLayers.Count() - 1; i >= layerCount; i--)
             {
-                spriteComponent.RemoveLayer(i);
+                _sprite.RemoveLayer(uid, i); // imp fix obsolete
             }
         }
 
         for (var i = 0; i < newSprite.Count(); i++)
         {
             var layer = newSprite[i];
-            spriteComponent.LayerSetSprite(i, layer);
+            _sprite.LayerSetSprite(uid, i, layer); // imp fix obsolete
         }
     }
 }

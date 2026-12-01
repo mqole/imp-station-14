@@ -1,4 +1,3 @@
-using Content.Client.Alerts;
 using Content.Shared.Revenant;
 using Content.Shared.Revenant.Components;
 using Robust.Client.GameObjects;
@@ -11,6 +10,8 @@ namespace Content.Client.Revenant;
 
 public sealed class RevenantRegenModifierSystem : EntitySystem
 {
+    [Dependency] private readonly SpriteSystem _sprite = default!;
+
     private readonly SpriteSpecifier _witnessIndicator = new SpriteSpecifier.Texture(new ResPath("Interface/Actions/scream.png"));
 
     public override void Initialize()
@@ -28,18 +29,18 @@ public sealed class RevenantRegenModifierSystem : EntitySystem
             var ent = GetEntity(witness);
             if (TryComp<SpriteComponent>(ent, out var sprite))
             {
-                var layer = sprite.AddLayer(_witnessIndicator);
+                var layer = _sprite.AddLayer(ent, _witnessIndicator);
 
-                sprite.LayerMapSet(RevenantWitnessVisuals.Key, layer);
-                sprite.LayerSetOffset(layer, new Vector2(0, 0.8f));
-                sprite.LayerSetScale(layer, new Vector2(0.65f, 0.65f));
+                _sprite.LayerMapSet(ent, RevenantWitnessVisuals.Key, layer);
+                _sprite.LayerSetOffset(ent, layer, new Vector2(0, 0.8f));
+                _sprite.LayerSetScale(ent, layer, new Vector2(0.65f, 0.65f));
 
-                Timer.Spawn(TimeSpan.FromSeconds(5), () => sprite.RemoveLayer(RevenantWitnessVisuals.Key));
+                Timer.Spawn(TimeSpan.FromSeconds(5), () => _sprite.RemoveLayer(ent, RevenantWitnessVisuals.Key));
             }
         }
     }
 
-    private void OnGetCounterAmount(Entity<RevenantRegenModifierComponent> ent, ref GetGenericAlertCounterAmountEvent  args)
+    private void OnGetCounterAmount(Entity<RevenantRegenModifierComponent> ent, ref GetGenericAlertCounterAmountEvent args)
     {
         if (args.Handled)
             return;
