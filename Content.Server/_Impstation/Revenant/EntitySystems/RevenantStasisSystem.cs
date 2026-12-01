@@ -21,6 +21,7 @@ using Content.Shared.Speech;
 using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Revenant.EntitySystems;
 
@@ -34,8 +35,7 @@ public sealed partial class RevenantStasisSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
     [Dependency] private readonly StatusEffectsSystem _statusEffects = default!;
 
-    [ValidatePrototypeId<StatusEffectPrototype>]
-    private const string RevenantStasisId = "Stasis";
+    private static readonly ProtoId<StatusEffectPrototype> RevenantStasisId = "Stasis";
 
     public override void Initialize()
     {

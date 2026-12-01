@@ -13,18 +13,15 @@ namespace Content.Server.Heretic.Ritual;
 public sealed partial class RitualKnowledgeBehavior : RitualCustomBehavior
 {
     // made static so that it doesn't regenerate itself each time
-    private static Dictionary<ProtoId<TagPrototype>, int> requiredTags = new();
-    private List<EntityUid> toDelete = new();
-
+    private static Dictionary<ProtoId<TagPrototype>, int> _requiredTags = new();
+    private List<EntityUid> _toDelete = new();
     private IPrototypeManager _prot = default!;
     private IRobustRandom _rand = default!;
     private EntityLookupSystem _lookup = default!;
     private HereticSystem _heretic = default!;
     private SharedContainerSystem _container = default!;
 
-
-    [ValidatePrototypeId<DatasetPrototype>]
-    public const string EligibleTagsDataset = "EligibleTags";
+    public static readonly ProtoId<DatasetPrototype> EligibleTagsDataset = "EligibleTags"; // imp fix obsolete
 
     // this is basically a ripoff from hereticritualsystem
     public override bool Execute(RitualData args, out string? outstr)
@@ -39,16 +36,16 @@ public sealed partial class RitualKnowledgeBehavior : RitualCustomBehavior
         outstr = null;
 
         // generate new set of tags
-        if (requiredTags.Count == 0)
+        if (_requiredTags.Count == 0)
             for (int i = 0; i < 4; i++)
-                requiredTags.Add(_rand.Pick(_prot.Index<DatasetPrototype>(EligibleTagsDataset).Values), 1);
+                _requiredTags.Add(_rand.Pick(_prot.Index<DatasetPrototype>(EligibleTagsDataset).Values), 1);
 
         var lookup = _lookup.GetEntitiesInRange(args.Platform, .75f);
         var missingList = new List<string>();
 
         foreach (var look in lookup)
         {
-            foreach (var tag in requiredTags)
+            foreach (var tag in _requiredTags)
             {
                 //WHY DID THEY JUST COPY-PASTE THE NORMAL RITUAL CODE. JUST USE THE NORMAL RITUAL CODE I AM BEGGING
                 if (!args.EntityManager.TryGetComponent<TagComponent>(look, out var tags)
@@ -58,13 +55,13 @@ public sealed partial class RitualKnowledgeBehavior : RitualCustomBehavior
 
                 if (ltags.Contains(tag.Key))
                 {
-                    requiredTags[tag.Key] -= 1;
-                    toDelete.Add(look);
+                    _requiredTags[tag.Key] -= 1;
+                    _toDelete.Add(look);
                 }
             }
         }
 
-        foreach (var tag in requiredTags)
+        foreach (var tag in _requiredTags)
             if (tag.Value > 0)
                 missingList.Add(tag.Key);
 
@@ -88,14 +85,14 @@ public sealed partial class RitualKnowledgeBehavior : RitualCustomBehavior
     public override void Finalize(RitualData args)
     {
         // delete all and reset
-        foreach (var ent in toDelete)
+        foreach (var ent in _toDelete)
             args.EntityManager.QueueDeleteEntity(ent);
-        toDelete = new();
+        _toDelete = new();
 
         if (args.EntityManager.TryGetComponent<HereticComponent>(args.Performer, out var hereticComp))
             _heretic.UpdateKnowledge(args.Performer, hereticComp, 4);
 
         // reset tags
-        requiredTags = new();
+        _requiredTags = new();
     }
 }

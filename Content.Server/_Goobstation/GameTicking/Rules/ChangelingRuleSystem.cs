@@ -39,7 +39,7 @@ public sealed partial class GoobChangelingRuleSystem : GameRuleSystem<GoobChange
 
     public readonly ProtoId<CurrencyPrototype> Currency = "EvolutionPoint";
 
-    [ValidatePrototypeId<EntityPrototype>] EntProtoId _mindRole = "MindRoleChangeling";
+    public static readonly EntProtoId MindRole = "MindRoleChangeling"; // imp fix obsolete
 
     public override void Initialize()
     {
@@ -58,7 +58,7 @@ public sealed partial class GoobChangelingRuleSystem : GameRuleSystem<GoobChange
         if (!_mind.TryGetMind(target, out var mindId, out var mind))
             return false;
 
-        _role.MindAddRole(mindId, _mindRole.Id, mind, true);
+        _role.MindAddRole(mindId, MindRole.Id, mind, true);
 
         // briefing
         var metaData = MetaData(target);

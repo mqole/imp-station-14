@@ -195,7 +195,7 @@ namespace Content.Server._Impstation.Tourist
             if (!Exists(user) || !_mind.TryGetMind(user, out var mindId, out var mind))
                 return objectives;
 
-            foreach (var objectiveId in mind.AllObjectives)
+            foreach (var objectiveId in mind.Objectives)
             {
                 if (TryComp<TouristPhotosConditionComponent>(objectiveId, out var condition))
                 {

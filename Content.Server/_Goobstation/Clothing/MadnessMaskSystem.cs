@@ -6,7 +6,8 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Drugs;
 using Content.Shared.Heretic;
 using Content.Shared.Jittering;
-using Content.Shared.StatusEffect;
+using Content.Shared.StatusEffectNew; // imp new
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._Goobstation.Clothing;
@@ -18,6 +19,8 @@ public sealed partial class MadnessMaskSystem : EntitySystem
     [Dependency] private readonly SharedJitteringSystem _jitter = default!;
     [Dependency] private readonly StatusEffectsSystem _statusEffect = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+
+    private static readonly EntProtoId SeeingRainbows = "StatusEffectSeeingRainbow"; // imp add
 
     public override void Initialize()
     {
@@ -56,9 +59,8 @@ public sealed partial class MadnessMaskSystem : EntitySystem
                 if (_random.Prob(.4f))
                     _jitter.DoJitter(look, TimeSpan.FromSeconds(.5f), true, amplitude: 5, frequency: 10);
 
-                //IMP TODO: refactor this for new status effect system
                 if (_random.Prob(.25f))
-                    _statusEffect.TryAddStatusEffect<SeeingRainbowsStatusEffectComponent>(look, "SeeingRainbows", TimeSpan.FromSeconds(10f), false);
+                    _statusEffect.TryAddStatusEffectDuration(look, SeeingRainbows, out _, TimeSpan.FromSeconds(10f)); // imp fix obsolete
             }
         }
     }
