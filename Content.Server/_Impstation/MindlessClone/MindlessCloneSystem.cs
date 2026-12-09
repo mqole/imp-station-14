@@ -1,8 +1,15 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Numerics;
 using Content.Server.Chat.Systems;
-using Content.Server.Humanoid;
+using Content.Server.Chemistry.EntitySystems;
 using Content.Server.Mind;
 using Content.Server.Pointing.Components;
 using Content.Server.Preferences.Managers;
+using Content.Shared.Body;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
+using Content.Shared.Chat;
 using Content.Shared.Chat.TypingIndicator;
 using Content.Shared.Cloning;
 using Content.Shared.Examine;
@@ -21,6 +28,7 @@ using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Whitelist;
 using Robust.Server.GameObjects;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -28,10 +36,6 @@ using Robust.Shared.Random;
 using Robust.Shared.Replays;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using Content.Shared.Body;
-using Content.Shared.Chat;
 
 // yes, all of these are really necessary. Christ almighty.
 
@@ -63,13 +67,16 @@ public sealed class MindlessCloneSystem : EntitySystem
     [Dependency] private readonly StatusEffectsSystem _statusEffect = default!;
     [Dependency] private readonly TagSystem _tagSystem = default!;
     [Dependency] private readonly VisibilitySystem _visibilitySystem = default!;
-    [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private readonly SharedBloodstreamSystem _bloodstream = default!;
+
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MindlessCloneComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<MindlessCloneComponent, MapInitEvent>(OnMapInit, after: [typeof(SharedVisualBodySystem), typeof(SolutionContainerSystem)]);
         SubscribeLocalEvent<MindlessCloneComponent, ExaminedEvent>(OnExamined);
     }
 
@@ -218,6 +225,17 @@ public sealed class MindlessCloneSystem : EntitySystem
         // delay starting the typing "DoAfter" until the clone (or the mindswapped original) is done being stunned.
         // we do this on mindswapped clones too because otherwise their TypingIndicators don't show up properly.
         ent.Comp.NextDelayTime = _gameTiming.CurTime + stunTime;
+
+        // fix their blood
+        if (!TryComp<BloodstreamComponent>(ent, out var cloneBlood))
+            return;
+
+        var bloodSolutionComp = cloneBlood.BloodSolution;
+        if (bloodSolutionComp == null)
+            return;
+        bloodSolutionComp.Value.Comp.Solution.RemoveAllSolution();
+
+        _bloodstream.TryModifyBloodLevel((ent, cloneBlood), cloneBlood.BloodReferenceSolution.Volume);
     }
 
     private void DelayBehavior(EntityUid uid, MindlessCloneComponent comp)
@@ -326,12 +344,57 @@ public sealed class MindlessCloneSystem : EntitySystem
             .WithGender(originalAppearance.Gender);
         }
 
+
         if (!_prototypeManager.TryIndex(settingsId, out var settings)
             || !TryComp<HumanoidProfileComponent>(original, out var humanoid)
             || !_prototypeManager.TryIndex(humanoid.Species, out _))
             return false;
 
-        _visualBody.CopyAppearanceFrom(original, clone);
+        // Markings are tied to the organs! We need to replace the organs to match the new species!
+        // get the original's organ container
+        if (!TryComp<ContainerManagerComponent>(original, out var originalContainerComp) ||
+            !_container.TryGetContainer(original, BodyComponent.ContainerID, out var originalContainer, originalContainerComp))
+            return false;
+
+        // do the same with the clone's container
+        if (!TryComp<ContainerManagerComponent>(clone, out var cloneContainerComp) ||
+            !_container.TryGetContainer(clone, BodyComponent.ContainerID, out var cloneContainer, cloneContainerComp))
+            return false;
+
+        var xform = Transform(clone);
+        var coords = new EntityCoordinates(clone, Vector2.Zero);
+        var removedOrgans = _container.EmptyContainer(cloneContainer); // empty the clone!
+
+        foreach (var organ in removedOrgans) // delete the clone's organs, because we don't want them to be there anymore.
+        {
+            Del(organ);
+        }
+
+        foreach (var organ in originalContainer.ContainedEntities) // fill the clone back up now!
+        {
+            var organProto = Prototype(organ);
+            if (organProto == null)
+                continue;
+            var spawn = Spawn(organProto.ID, coords);
+
+            if (!_container.Insert(spawn, cloneContainer, containerXform: xform))
+            {
+                Log.Error($"Entity {ToPrettyString(clone)} with a {nameof(MindlessCloneComponent)} failed to insert an entity: {ToPrettyString(spawn)}.\n");
+                Del(spawn);
+            }
+        }
+
+        // try to get all the profiles / applied markings
+        if (!_visualBody.TryGatherMarkingsData(original, null, out var profiles, out var _, out var markings))
+            return false;
+
+        // this was taken from ZombieSystem.ZombifyEntity for the recoloring.
+        var colorProfiles = profiles.ToDictionary(pair => pair.Key,
+                pair => pair.Value with { EyeColor = profile.Appearance.EyeColor, SkinColor = profile.Appearance.SkinColor });
+
+        // apply the recolored profiles to the clone
+        _visualBody.ApplyProfiles(clone, colorProfiles);
+        _visualBody.ApplyMarkings(clone, markings);
 
         var componentsToCopy = settings.Components;
 
